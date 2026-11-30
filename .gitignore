@@ -1,0 +1,7 @@
+# KOTE 원본 (README 의 받는 방법 참고)
+data/kote/
+
+# 실제 제타 대화·아바타·화면. 제타와 플롯 제작자의 콘텐츠라서 올리지 않는다.
+data/zeta/
+data/avatars/
+demo/live-zeta*.png

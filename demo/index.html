@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeta Stage 데모</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #17131f; color: #eee; font: 14px/1.5 "Malgun Gothic", sans-serif; display: flex; gap: 20px; padding: 20px; flex-wrap: wrap; }
+  canvas { image-rendering: pixelated; border-radius: 8px; display: block; }
+  #log { width: 420px; max-height: 80vh; overflow: auto; }
+  .m { padding: 8px 10px; border-radius: 8px; background: #26203a; margin-bottom: 8px; }
+  .m.user { background: #3a3150; }
+  .m i { color: #b8b0c8; }
+  .m small { color: #ff8aa8; display: block; margin-top: 4px; font-size: 12px; }
+  button { margin-top: 10px; padding: 6px 14px; }
+</style>
+</head>
+<body>
+<div>
+  <canvas id="stage"></canvas>
+  <button id="next">다음 메시지</button>
+  <button id="all">전부 재생</button>
+</div>
+<div id="log"></div>
+<script src="../src/rules.js"></script>
+<script src="../src/analyzer.js"></script>
+<script src="../src/art.js"></script>
+<script src="../src/sprites.js"></script>
+<script src="../src/stage.js"></script>
+<script>
+// 직접 쓴 예시 대화. 실제 제타 대사가 아니다.
+const SCRIPT = [
+  { speaker: '하윤', narration: ['퇴근 시간이 한참 지난 사무실. 모니터 불빛만 남아 있다.', '서류를 정리하던 그녀가 난처한 표정으로 고개를 들었다.'], dialogue: ['저기… 잠깐 시간 괜찮으세요?'] },
+  { speaker: 'Guest', isUser: true, narration: ['의자를 끌어 그녀 곁에 앉았다.'], dialogue: ['무슨 일인데요?'] },
+  { speaker: '하윤', narration: ['그녀가 수줍게 시선을 피했다.'], dialogue: ['딱 한 달만… 제 연인인 척 해주실래요?'] },
+  { speaker: 'Guest', isUser: true, narration: ['깜짝 놀라 그녀를 바라봤다.'], dialogue: ['네? 제가요?'] },
+  { speaker: '하윤', narration: ['그녀가 환하게 웃었다. 얼굴이 붉게 물들었다.'], dialogue: ['고마워요. 정말로요.'] },
+  { speaker: 'Guest', isUser: true, narration: ['둘은 함께 걸어 밖으로 나왔다. 어느새 밤이 되어 있었고, 비가 내리기 시작했다.'], dialogue: [] },
+  { speaker: '하윤', narration: ['가로등 아래, 그녀가 우산을 펼치며 바짝 다가왔다.'], dialogue: ['같이 써요.'] },
+  { speaker: 'Guest', isUser: true, narration: ['그녀를 조심스럽게 끌어안았다.'], dialogue: [] },
+  { speaker: '하윤', narration: ['심장이 뛰는 소리가 들릴 것만 같았다. 그녀의 귀가 빨갛게 달아올랐다.'], dialogue: ['…이건 연기 아니에요.'] },
+  { speaker: '도현', narration: ['골목 끝에서 누군가 다가왔다. 그가 미간을 찌푸리며 두 사람을 노려봤다.'], dialogue: ['하윤아, 이게 무슨 짓이야.'] },
+  { speaker: '하윤', narration: ['그녀가 차갑게 그를 외면했다.'], dialogue: ['상관없잖아요.'] },
+  { speaker: '도현', narration: ['그는 이를 악물고 돌아섰다.'], dialogue: [] },
+  { speaker: 'Guest', isUser: true, narration: ['다음 날 아침, 카페에서 그녀를 다시 만났다.'], dialogue: ['어제는 괜찮았어요?'] },
+  { speaker: '하윤', narration: ['그녀가 라떼를 내려놓고 미소 지었다.'], dialogue: ['덕분에요. 사실… 좋아해요.'] },
+];
+
+const cv = document.getElementById('stage');
+cv.style.width = '768px';
+const stage = new ZS.Stage(cv, { scale: Math.ceil(768 * devicePixelRatio / ZS.ART.W) });
+stage.start();
+const log = document.getElementById('log');
+let i = 0;
+function next() {
+  if (i >= SCRIPT.length) return false;
+  const m = SCRIPT[i++];
+  const ev = ZS.analyze(m);
+  stage.push(ev);
+  const d = document.createElement('div');
+  d.className = 'm' + (m.isUser ? ' user' : '');
+  const tags = [ev.place && '장소:' + ev.place, ev.time && '시간:' + ev.time, ev.weather && '날씨:' + ev.weather,
+    ...ev.emotions.map((x) => '감정:' + x), ...ev.actions.map((x) => '행동:' + x)].filter(Boolean);
+  d.innerHTML = `<b>${m.speaker}</b><br>${m.narration.map((t) => `<i>${t}</i>`).join('<br>')}${m.dialogue.length ? '<br>' + m.dialogue.join('<br>') : ''}<small>${tags.join(' · ') || '(판정 없음)'}</small>`;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+  return true;
+}
+document.getElementById('next').onclick = next;
+document.getElementById('all').onclick = () => { const id = setInterval(() => { if (!next()) clearInterval(id); }, 2600); };
+window.ZSDemo = { stage, next, SCRIPT, analyze: ZS.analyze };
+</script>
+</body>
+</html>

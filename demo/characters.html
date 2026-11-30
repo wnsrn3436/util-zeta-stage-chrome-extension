@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Zeta Stage 캐릭터 목록</title>
+<style>
+  body { margin: 0; padding: 16px; background: #2a2236; color: #eee; font: 13px "Malgun Gothic", sans-serif; }
+  canvas { image-rendering: pixelated; display: block; }
+  h3 { margin: 14px 0 6px; font-size: 13px; color: #cfc6e0; }
+</style>
+</head>
+<body>
+<h3>머리 모양 (행) × 옷 (열)</h3>
+<canvas id="a"></canvas>
+<h3>앞머리: tips · straight · messy · center · swept</h3>
+<canvas id="f"></canvas>
+<h3>표정: 기본 · 깜빡 · 웃음 · 홍조 · 슬픔 · 화남 · 놀람 · 걷기</h3>
+<canvas id="b"></canvas>
+<script src="../src/art.js"></script>
+<script src="../src/sprites.js"></script>
+<script>
+// 부품 조합을 한눈에 보는 확인용 페이지.
+const S = ZS.SPRITES, A = ZS.ART, Z = 4;
+const LOOKS = [
+  { hair: '#3a2a3a', cloth: '#3d4a7a', eye: '#8a4a3a' },
+  { hair: '#ece6e0', cloth: '#2e2a3a', eye: '#d03040', tie: '#3a4a8a' },
+  { hair: '#e6b866', cloth: '#7a3d4a', eye: '#4a7ad0' },
+  { hair: '#f0a8c0', cloth: '#f4f0ec', eye: '#4a7ad0', shirt: '#4a7ad0', tie: '#4a7ad0' },
+  { hair: '#6a7ad0', cloth: '#3d7a5a', eye: '#3a8a5a' },
+  { hair: '#8a6ad8', cloth: '#d83a3a', eye: '#c8405e', tie: '#3a2a5a' },
+];
+function paint(ctx, look, ex, x, y) {
+  const rows = S.build(look, ex), pal = S.palette(look, A.shade, A.mix);
+  A.grid(ctx, rows, x, y, pal);
+}
+function sheet(id, cols, nrows, each) {
+  const cv = document.getElementById(id), w = (S.W + 2) * cols + 2, h = (S.H + 2) * nrows + 2;
+  cv.width = w; cv.height = h; cv.style.width = w * Z + 'px';
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#c8a878'; ctx.fillRect(0, 0, w, h);
+  for (let r = 0; r < nrows; r++) for (let c = 0; c < cols; c++) each(ctx, c, r, 2 + c * (S.W + 2), 2 + r * (S.H + 2));
+}
+sheet('a', S.OUTFITS.length, S.STYLES.length, (ctx, c, r, x, y) =>
+  paint(ctx, { ...LOOKS[r], style: S.STYLES[r], outfit: S.OUTFITS[c], fringe: 'tips', ahoge: r === 5 }, {}, x, y));
+sheet('f', S.FRINGES.length, 1, (ctx, c, r, x, y) =>
+  paint(ctx, { ...LOOKS[c], style: 'bob', outfit: 'uniform', fringe: S.FRINGES[c] }, {}, x, y));
+const EX = [{}, { blink: 1 }, { smile: 1 }, { smile: 1, blush: 1 }, { sad: 1 }, { angry: 1 }, { surprise: 1 }, { step: 1 }];
+const FACES = [
+  { ...LOOKS[0], style: 'short', outfit: 'suit', fringe: 'messy' },
+  { ...LOOKS[1], style: 'bob', outfit: 'dress', fringe: 'tips' },
+  { ...LOOKS[3], style: 'twin', outfit: 'uniform', fringe: 'center' },
+];
+sheet('b', EX.length, FACES.length, (ctx, c, r, x, y) => paint(ctx, FACES[r], EX[c], x, y));
+</script>
+</body>
+</html>

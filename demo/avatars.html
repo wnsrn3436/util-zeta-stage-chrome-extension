@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Zeta Stage 아바타 판정 시험</title>
+<style>
+  body { margin: 0; padding: 16px; background: #2a2236; color: #eee; font: 13px "Malgun Gothic", sans-serif; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, 300px); gap: 10px; }
+  .card { display: flex; gap: 8px; background: #1c1726; border-radius: 8px; padding: 8px; }
+  .card img { width: 96px; height: 96px; border-radius: 6px; }
+  .sw { display: flex; gap: 4px; margin: 4px 0; }
+  .sw i { display: inline-block; width: 40px; height: 22px; border-radius: 4px; border: 1px solid #0006; }
+  small { color: #a89cc0; }
+</style>
+</head>
+<body>
+<p>지금까지 본 제타 아바타를 src/avatar.js 로 판정한 결과. 사진 옆 왼쪽 견본이 머리색, 오른쪽이 옷색.</p>
+<div class="grid" id="g"></div>
+<script src="../src/avatar.js"></script>
+<script src="../data/avatars/index.js"></script>
+<script>
+// 판정 규칙을 고친 뒤 이 페이지를 새로고침해서 전체를 다시 본다 (사진 주소는 tools/avatars.mjs 가 모은다).
+(async () => {
+  const g = document.getElementById('g'), N = 64, results = [];
+  for (const [name, src] of Object.entries(window.AVATARS || {})) {
+    const i = new Image(); i.crossOrigin = 'anonymous'; i.src = ZS.bigAvatarUrl(src);
+    try { await i.decode(); } catch (e) { continue; }
+    const c = document.createElement('canvas'); c.width = c.height = N;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, N, N);
+    const r = ZS.avatarLook(x.getImageData(0, 0, N, N).data, N);
+    results.push({ name, ...(r || { none: true }) });
+    const d = document.createElement('div'); d.className = 'card';
+    d.innerHTML = `<img src="${i.src}"><div><b>${name}</b>` + (r
+      ? `<div class="sw"><i style="background:${r.hair}"></i><i style="background:${r.cloth}"></i></div><small>머리 ${r.hair} · 옷 ${r.cloth}<br>길이 ${r.hairLength || '추정 안 함'}${r.sideRatio != null ? ' (' + r.sideRatio.toFixed(2) + ')' : ''}<br>${r.faceY != null ? '얼굴 찾음' : '얼굴 못 찾음'} · 머리 영역 ${r.regionN}</small>`
+      : '<small>기본 실루엣 → 이름 기반 외형</small>') + '</div>';
+    g.appendChild(d);
+  }
+  window.RESULTS = results;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Zeta Stage",
+  "version": "0.1.0",
+  "description": "제타 채팅을 따라 도트 무대가 움직입니다. 지문과 대사를 읽어 장소, 시간, 날씨, 감정을 보여줍니다.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://zeta-ai.io/*"],
+      "js": ["src/rules.js", "src/analyzer.js", "src/art.js", "src/sprites.js", "src/avatar.js", "src/stage.js", "src/top.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://frame.pingpong.ai/*"],
+      "all_frames": true,
+      "js": ["src/frame.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
